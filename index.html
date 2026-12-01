@@ -27,16 +27,19 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
 .row { display: flex; gap: 10px; }
 .row .form-group { flex: 1; }
 
+.local-toggle { display: flex; gap: 8px; margin-bottom: 20px; }
+.local-btn {
+    flex: 1; min-height: 52px; border: 2px solid var(--primary-dark); background: var(--white);
+    color: var(--primary-dark); border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer;
+}
+.local-btn.ativo { background: var(--primary-dark); color: var(--white); }
+
 .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .badge {
     background: #e7f3ff; color: #1877f2; padding: 6px 14px; border-radius: 50px;
     font-size: 0.85rem; display: flex; align-items: center; font-weight: 600;
 }
 .badge button { margin-left: 8px; cursor: pointer; color: #1877f2; font-size: 1.2rem; background: none; border: none; padding: 0; line-height: 1; }
-
-.edaps { background: var(--gray-light); border-radius: 10px; padding: 12px 14px; }
-.edaps div { display: flex; justify-content: space-between; padding: 4px 0; font-size: 0.95rem; }
-.edaps strong { color: var(--primary-dark); }
 
 .btn-whatsapp {
     background: var(--primary); color: white; border: none; border-radius: 10px;
@@ -100,6 +103,11 @@ body { padding-bottom: calc(15px + env(safe-area-inset-bottom)); }
 <div class="container">
     <h2>Escala de Sobreaviso</h2>
 
+    <div class="local-toggle">
+        <button type="button" class="local-btn" id="btnJUR" data-local="JUR">JUR</button>
+        <button type="button" class="local-btn" id="btnSLU" data-local="SLU">SLU</button>
+    </div>
+
     <form id="mainForm">
         <div class="row">
             <div class="form-group" style="flex:3">
@@ -135,7 +143,7 @@ body { padding-bottom: calc(15px + env(safe-area-inset-bottom)); }
                     <label for="edapsCarro" style="font-weight:500; margin-bottom:4px;">Carro (nº)</label>
                     <input type="text" id="edapsCarro" inputmode="numeric" placeholder="Digite o número do EDAP" required>
                 </div>
-                <div style="flex:1">
+                <div style="flex:1" id="boxBolsa">
                     <label for="edapsBolsa" style="font-weight:500; margin-bottom:4px;">Bolsa (nº)</label>
                     <input type="text" id="edapsBolsa" inputmode="numeric" placeholder="Digite o número do EDAP" >
                 </div>
@@ -168,7 +176,7 @@ body { padding-bottom: calc(15px + env(safe-area-inset-bottom)); }
 <div class="modal-overlay" id="modalEquipe">
     <div class="modal-content">
         <div class="admin-header">
-            <h3>Gerenciar equipe</h3>
+            <h3 id="tituloEquipe">Gerenciar equipe</h3>
             <button type="button" id="btnFecharX" aria-label="Fechar" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">×</button>
         </div>
         <div class="add-box">
@@ -184,49 +192,101 @@ body { padding-bottom: calc(15px + env(safe-area-inset-bottom)); }
 // ===== CONFIGURAÇÃO =====
 const URL_GOOGLE_SHEETS = ""; // opcional: cole aqui a URL do Apps Script para gravar na planilha
 
-const frota = {
-    "TJUR 04": { tipo: "SKY MUNCK",   placa: "QFA1I50" },
-    "TJUR 07": { tipo: "SKY MUNCK",   placa: "RWR3C75" },
-    "TJUR 08": { tipo: "CAMINHONETE", placa: "QVE5H48" },
-    "TJUR 09": { tipo: "SKY MUNCK",   placa: "RXC6J04" },
-    "TJUR 13": { tipo: "CAMINHONETE", placa: "QVD4I38" },
-    "TJUR 14": { tipo: "CAMINHONETE", placa: "QVJ5J56" }
+const LOCALIDADES = {
+    JUR: {
+        nome: "Juruti",
+        frota: {
+            "TJUR 04": { tipo: "SKY MUNCK",   placa: "QFA1I50" },
+            "TJUR 07": { tipo: "SKY MUNCK",   placa: "RWR3C75" },
+            "TJUR 08": { tipo: "CAMINHONETE", placa: "QVE5H48" },
+            "TJUR 09": { tipo: "SKY MUNCK",   placa: "RXC6J04" },
+            "TJUR 13": { tipo: "CAMINHONETE", placa: "QVD4I38" },
+            "TJUR 14": { tipo: "CAMINHONETE", placa: "QVJ5J56" }
+        },
+        colaboradores: [
+            "Adriano Nascimento", "Cezar Prado", "Deivison Aleidson", "Deivison Barros",
+            "Edenildo Rodrigues", "Ezequiel Almeida", "Francivaldo Costa", "Jean Soares",
+            "Jeiel Lobato", "Joelcinei Guimarães", "José Antônio", "Juenisson de Souza",
+            "Lafaiete de Souza", "Lucas Santos", "Matheus Costa", "Reginaldo Pereira",
+            "Welyton Pereira"
+        ]
+    },
+    SLU: {
+        nome: "São Luiz",
+        frota: {
+            "TRITON 01": { tipo: "TRITON", placa: "SMQ4H96" },
+            "TRITON 02": { tipo: "TRITON", placa: "SMQ4H88" },
+            "TRITON 03": { tipo: "TRITON", placa: "SMQ4H93" },
+            "TRITON 04": { tipo: "TRITON", placa: "SMQ4H84" }
+        },
+        colaboradores: [
+            "Agno Dilson", "Cristóvão Vinholte", "Diego Francisco", "Sandeo Kerth",
+            "Daniel Lima", "Alexandre Mário", "Francisco Santos", "Marcos Adriano",
+            "Leandro Nascimento", "Emanuel Crystian", "Carlos Magno", "Mirian Reis",
+            "Ana Paula", "Welington Nicácio", "Andreia Gomes", "Alan Bruno",
+            "Joelson Pereira"
+        ]
+    }
 };
 
-const KEY_EQUIPE = 'equipe_sobreaviso_v1';
-const KEY_RASCUNHO = 'rascunho_sobreaviso_v1';
+const KEY_LOCAL = 'local_sobreaviso_v1';
+const keyEquipe = loc => `equipe_sobreaviso_${loc}_v1`;
+const keyRascunho = loc => `rascunho_sobreaviso_${loc}_v1`;
 
 const $ = id => document.getElementById(id);
 const ordenar = lista => [...lista].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
-let colaboradores = [
-    "Adriano Nascimento",
-    "Cezar Prado",
-    "Deivison Aleidson",
-    "Deivison Barros",
-    "Edenildo Rodrigues",
-    "Ezequiel Almeida",
-    "Francivaldo Costa",
-    "Jean Soares",
-    "Jeiel Lobato",
-    "Joelcinei Guimarães",
-    "José Antônio",
-    "Juenisson de Souza",
-    "Lafaiete de Souza",
-    "Lucas Santos",
-    "Matheus Costa",
-    "Reginaldo Pereira",
-    "Welyton Pereira"
-];
+let local = 'JUR';
+let colaboradores = [];
 let equipe = [];
+let frota = {};
 
 try {
-    const salvo = JSON.parse(localStorage.getItem(KEY_EQUIPE));
-    if (Array.isArray(salvo)) colaboradores = salvo;
+    const l = localStorage.getItem(KEY_LOCAL);
+    if (l && LOCALIDADES[l]) local = l;
 } catch (e) {}
 
+function carregarListaBase() {
+    colaboradores = [...LOCALIDADES[local].colaboradores];
+    try {
+        const salvo = JSON.parse(localStorage.getItem(keyEquipe(local)));
+        if (Array.isArray(salvo)) colaboradores = salvo;
+    } catch (e) {}
+}
+
 function salvarListaBase() {
-    try { localStorage.setItem(KEY_EQUIPE, JSON.stringify(colaboradores)); } catch (e) {}
+    try { localStorage.setItem(keyEquipe(local), JSON.stringify(colaboradores)); } catch (e) {}
+}
+
+// ===== LOCALIDADE =====
+function marcarBotoesLocal() {
+    document.querySelectorAll('.local-btn').forEach(b => {
+        b.classList.toggle('ativo', b.dataset.local === local);
+    });
+    $('tituloEquipe').textContent = `Gerenciar equipe (${local})`;
+    const temBolsa = local === 'JUR';
+    $('boxBolsa').style.display = temBolsa ? '' : 'none';
+    if (!temBolsa) $('edapsBolsa').value = '';
+}
+
+function trocarLocal(novo) {
+    if (novo === local) return;
+    salvarRascunho();
+    local = novo;
+    try { localStorage.setItem(KEY_LOCAL, local); } catch (e) {}
+    iniciarLocal();
+}
+
+function iniciarLocal() {
+    frota = LOCALIDADES[local].frota;
+    carregarListaBase();
+    equipe = [];
+    $('veiculo').value = '';
+    marcarBotoesLocal();
+    montarVeiculos();
+    carregarRascunho();
+    renderBadges();
+    atualizarSelect();
 }
 
 // ===== EQUIPE =====
@@ -307,6 +367,7 @@ function montarVeiculos() {
     Object.keys(frota).forEach(tag => {
         sel.appendChild(new Option(`${tag} (${frota[tag].tipo})`, tag));
     });
+    $('placa').value = '';
 }
 
 function atualizarPlaca() {
@@ -314,7 +375,7 @@ function atualizarPlaca() {
     $('placa').value = v ? v.placa : '';
 }
 
-// ===== RASCUNHO =====
+// ===== RASCUNHO (um por localidade) =====
 function salvarRascunho() {
     const d = {
         data_inicio: $('data_inicio').value,
@@ -327,19 +388,19 @@ function salvarRascunho() {
         edaps_bolsa: $('edapsBolsa').value,
         obs: $('obs').value
     };
-    try { localStorage.setItem(KEY_RASCUNHO, JSON.stringify(d)); } catch (e) {}
+    try { localStorage.setItem(keyRascunho(local), JSON.stringify(d)); } catch (e) {}
 }
 
 function carregarRascunho() {
     let d = null;
-    try { d = JSON.parse(localStorage.getItem(KEY_RASCUNHO)); } catch (e) {}
-    if (!d) return;
+    try { d = JSON.parse(localStorage.getItem(keyRascunho(local))); } catch (e) {}
+    d = d || {};
     $('data_inicio').value = d.data_inicio || '';
     $('hora_inicio').value = d.hora_inicio || '';
     $('data_fim').value = d.data_fim || '';
     $('hora_fim').value = d.hora_fim || '';
-    equipe = Array.isArray(d.equipe) ? d.equipe : [];
-    $('veiculo').value = d.veiculo || '';
+    equipe = Array.isArray(d.equipe) ? d.equipe.filter(n => colaboradores.includes(n)) : [];
+    $('veiculo').value = frota[d.veiculo] ? d.veiculo : '';
     atualizarPlaca();
     $('edapsCarro').value = d.edaps_carro || '';
     $('edapsBolsa').value = d.edaps_bolsa || '';
@@ -348,9 +409,10 @@ function carregarRascunho() {
 
 function limparFormulario() {
     if (!confirm('Deseja limpar todos os campos?')) return;
-    try { localStorage.removeItem(KEY_RASCUNHO); } catch (e) {}
+    try { localStorage.removeItem(keyRascunho(local)); } catch (e) {}
     $('mainForm').reset();
     equipe = [];
+    $('placa').value = '';
     renderBadges();
     atualizarSelect();
 }
@@ -372,14 +434,15 @@ function enviarEscala() {
 
     const obs = $('obs').value.trim() || 'Nenhuma observação.';
     const carro = $('edapsCarro').value.trim();
-    const bolsa = $('edapsBolsa').value.trim();
+    const temBolsa = local === 'JUR';
+    const bolsa = temBolsa ? $('edapsBolsa').value.trim() : '';
     const tag = $('veiculo').value;
     const info = frota[tag];
     const veiculo = `${tag} (${info.tipo})`;
     const sep = '───────────────';
 
     const mensagem =
-        `📟 *ESCALA DE SOBREAVISO*\n` +
+        `📟 *ESCALA DE SOBREAVISO - ${local}*\n` +
         `=========================\n` +
         `🚀 *Início:* ${formatarDataHora(inicio)}\n` +
         `🏁 *Término:* ${formatarDataHora(fim)}\n` +
@@ -389,7 +452,7 @@ function enviarEscala() {
         `${sep}\n` +
         `🎫 *EDAPS*\n` +
         `Carro: ${carro}\n` +
-        `Bolsa: ${bolsa}\n` +
+        (temBolsa ? `Bolsa: ${bolsa}\n` : '') +
         `${sep}\n` +
         `🚗 *VEÍCULO DO PLANTÃO*\n` +
         `${veiculo}\n` +
@@ -404,6 +467,7 @@ function enviarEscala() {
 
     if (URL_GOOGLE_SHEETS) {
         const dados = {
+            localidade: local,
             inicio: formatarDataHora(inicio), fim: formatarDataHora(fim),
             equipe: equipe.join(', '), edaps_carro: carro, edaps_bolsa: bolsa,
             veiculo: veiculo, placa: info.placa, obs: obs
@@ -428,6 +492,7 @@ $('selectColab').addEventListener('change', e => {
     $(id).addEventListener('input', salvarRascunho);
 });
 $('veiculo').addEventListener('change', atualizarPlaca);
+document.querySelectorAll('.local-btn').forEach(b => b.addEventListener('click', () => trocarLocal(b.dataset.local)));
 $('btnEnviar').addEventListener('click', enviarEscala);
 $('btnLimpar').addEventListener('click', limparFormulario);
 $('btnAbrirEquipe').addEventListener('click', () => toggleModal(true));
@@ -435,10 +500,7 @@ $('btnFecharX').addEventListener('click', () => toggleModal(false));
 $('btnConcluir').addEventListener('click', () => toggleModal(false));
 $('btnAdd').addEventListener('click', adicionarNovo);
 
-montarVeiculos();
-carregarRascunho();
-renderBadges();
-atualizarSelect();
+iniciarLocal();
 </script>
 </body>
 </html>
