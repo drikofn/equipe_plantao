@@ -9,6 +9,7 @@
     --primary: #25d366;
     --primary-dark: #128c7e;
     --danger: #ff4d4d;
+    --finish: #9b59b6;
     --bg: #f0f2f5;
     --text: #1c1e21;
     --white: #ffffff;
@@ -16,7 +17,7 @@
 }
 body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); padding: 15px; margin: 0; }
 .container { max-width: 500px; background: var(--white); padding: 25px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); margin: auto; }
-h2 { color: var(--primary-dark); text-align: center; margin-bottom: 25px; font-weight: 700; text-transform: uppercase; }
+h2 { color: var(--primary-dark); text-align: center; margin-bottom: 20px; font-weight: 700; text-transform: uppercase; }
 .form-group { margin-bottom: 18px; }
 label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem; color: #606770; }
 input, select, textarea {
@@ -24,8 +25,14 @@ input, select, textarea {
     font-size: 16px; box-sizing: border-box; transition: border-color 0.2s; font-family: inherit;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; }
+input:disabled, select:disabled, textarea:disabled { background: #eef0f2; color: #555; opacity: 1; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .row { display: flex; gap: 10px; }
 .row .form-group { flex: 1; }
+
+.status-badge { text-align: center; padding: 8px; border-radius: 6px; margin-bottom: 15px; font-weight: bold; font-size: 14px; }
+.status-novo { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.status-aberto { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
 
 .local-toggle { display: flex; gap: 8px; margin-bottom: 20px; }
 .local-btn {
@@ -40,12 +47,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
     font-size: 0.85rem; display: flex; align-items: center; font-weight: 600;
 }
 .badge button { margin-left: 8px; cursor: pointer; color: #1877f2; font-size: 1.2rem; background: none; border: none; padding: 0; line-height: 1; }
+.badge button:disabled { display: none; }
 
 .btn-whatsapp {
     background: var(--primary); color: white; border: none; border-radius: 10px;
     width: 100%; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 15px;
     box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3); padding: 16px;
 }
+.btn-whatsapp.fim { background: var(--finish); box-shadow: 0 4px 12px rgba(155, 89, 182, 0.3); }
 .btn-whatsapp:disabled { opacity: 0.6; cursor: wait; }
 .btn-reset {
     background: none; color: var(--danger); border: 1px dashed var(--danger); border-radius: 10px;
@@ -76,6 +85,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
 .hora-box { display: flex; gap: 6px; }
 .hora-box input { flex: 1; min-width: 0; }
 .btn-clock { min-width: 48px; min-height: 48px; border: 1.5px solid #dddfe2; background: var(--white); border-radius: 10px; font-size: 1.2rem; cursor: pointer; padding: 0; }
+.btn-clock:disabled { opacity: 0.4; cursor: not-allowed; }
 .hora-pick { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.5rem; font-weight: 700; margin: 10px 0 20px; }
 .hora-pick select { width: 40%; text-align: center; font-size: 1.4rem; }
 .hora-acoes { display: flex; gap: 8px; }
@@ -117,56 +127,65 @@ body { padding-bottom: calc(15px + env(safe-area-inset-bottom)); }
         <button type="button" class="local-btn" id="btnSLU" data-local="SLU">SLU</button>
     </div>
 
+    <div id="statusMensagem"></div>
+
     <form id="mainForm">
-        <div class="row">
-            <div class="form-group" style="flex:3">
-                <label for="data_inicio">Data de início:</label>
-                <div class="hora-box"><input type="text" id="data_inicio" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}" title="Use o formato dia/mês/ano, ex.: 25/12/2026" autocomplete="off" required><button type="button" class="btn-clock btn-cal" data-target="data_inicio" aria-label="Escolher data">📅</button></div>
-            </div>
-            <div class="form-group" style="flex:2">
-                <label for="hora_inicio">Hora:</label>
-                <div class="hora-box"><input type="text" id="hora_inicio" inputmode="numeric" maxlength="5" placeholder="00:00" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Use o formato 24h, ex.: 07:30 ou 18:00" autocomplete="off" required><button type="button" class="btn-clock" data-target="hora_inicio" aria-label="Escolher hora">🕐</button></div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="form-group" style="flex:3">
-                <label for="data_fim">Data de término:</label>
-                <div class="hora-box"><input type="text" id="data_fim" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}" title="Use o formato dia/mês/ano, ex.: 25/12/2026" autocomplete="off" required><button type="button" class="btn-clock btn-cal" data-target="data_fim" aria-label="Escolher data">📅</button></div>
-            </div>
-            <div class="form-group" style="flex:2">
-                <label for="hora_fim">Hora:</label>
-                <div class="hora-box"><input type="text" id="hora_fim" inputmode="numeric" maxlength="5" placeholder="00:00" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Use o formato 24h, ex.: 07:30 ou 18:00" autocomplete="off" required><button type="button" class="btn-clock" data-target="hora_fim" aria-label="Escolher hora">🕐</button></div>
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label for="selectColab">Equipe:</label>
-            <select id="selectColab"></select>
-            <div class="badges" id="badges"></div>
-        </div>
-
-        <div class="form-group">
-            <label>EDAPS:</label>
+        <fieldset id="fsInicio">
             <div class="row">
-                <div style="flex:1">
-                    <label for="edapsCarro" style="font-weight:500; margin-bottom:4px;">Carro (nº)</label>
-                    <input type="text" id="edapsCarro" inputmode="numeric" placeholder="Digite o número do EDAP" required>
+                <div class="form-group" style="flex:3">
+                    <label for="data_inicio">Data de início:</label>
+                    <div class="hora-box"><input type="text" id="data_inicio" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}" title="Use o formato dia/mês/ano, ex.: 25/12/2026" autocomplete="off" required><button type="button" class="btn-clock btn-cal" data-target="data_inicio" aria-label="Escolher data">📅</button></div>
                 </div>
-                <div style="flex:1" id="boxBolsa">
-                    <label for="edapsBolsa" style="font-weight:500; margin-bottom:4px;">Bolsa (nº)</label>
-                    <input type="text" id="edapsBolsa" inputmode="numeric" placeholder="Digite o número do EDAP" >
+                <div class="form-group" style="flex:2">
+                    <label for="hora_inicio">Hora:</label>
+                    <div class="hora-box"><input type="text" id="hora_inicio" inputmode="numeric" maxlength="5" placeholder="00:00" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Use o formato 24h, ex.: 07:30 ou 18:00" autocomplete="off" required><button type="button" class="btn-clock" data-target="hora_inicio" aria-label="Escolher hora">🕐</button></div>
                 </div>
             </div>
-        </div>
 
-        <div class="row stack-mobile">
-            <div class="form-group" style="flex:2">
-                <label for="veiculo">Veículo do plantão (TAG):</label>
-                <select id="veiculo" required></select>
+            <div class="form-group">
+                <label for="selectColab">Equipe:</label>
+                <select id="selectColab"></select>
+                <div class="badges" id="badges"></div>
+                <label for="lider" style="margin-top:14px">👑 Líder da equipe:</label>
+                <select id="lider" required></select>
             </div>
-            <div class="form-group" style="flex:1">
-                <label for="placa">Placa:</label>
-                <input type="text" id="placa" readonly>
+
+            <div class="form-group">
+                <label>EDAPS:</label>
+                <div class="row">
+                    <div style="flex:1">
+                        <label for="edapsCarro" style="font-weight:500; margin-bottom:4px;">Carro (nº)</label>
+                        <input type="text" id="edapsCarro" inputmode="numeric" placeholder="Digite o número do EDAP" required>
+                    </div>
+                    <div style="flex:1" id="boxBolsa">
+                        <label for="edapsBolsa" style="font-weight:500; margin-bottom:4px;">Bolsa (nº)</label>
+                        <input type="text" id="edapsBolsa" inputmode="numeric" placeholder="Digite o número do EDAP">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row stack-mobile">
+                <div class="form-group" style="flex:2">
+                    <label for="veiculo">Veículo do plantão (TAG):</label>
+                    <select id="veiculo" required></select>
+                </div>
+                <div class="form-group" style="flex:1">
+                    <label for="placa">Placa:</label>
+                    <input type="text" id="placa" readonly>
+                </div>
+            </div>
+        </fieldset>
+
+        <div id="boxFim" style="display:none">
+            <div class="row">
+                <div class="form-group" style="flex:3">
+                    <label for="data_fim">Data de término:</label>
+                    <div class="hora-box"><input type="text" id="data_fim" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}" title="Use o formato dia/mês/ano, ex.: 25/12/2026" autocomplete="off"><button type="button" class="btn-clock btn-cal" data-target="data_fim" aria-label="Escolher data">📅</button></div>
+                </div>
+                <div class="form-group" style="flex:2">
+                    <label for="hora_fim">Hora:</label>
+                    <div class="hora-box"><input type="text" id="hora_fim" inputmode="numeric" maxlength="5" placeholder="00:00" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Use o formato 24h, ex.: 07:30 ou 18:00" autocomplete="off"><button type="button" class="btn-clock" data-target="hora_fim" aria-label="Escolher hora">🕐</button></div>
+                </div>
             </div>
         </div>
 
@@ -175,7 +194,7 @@ body { padding-bottom: calc(15px + env(safe-area-inset-bottom)); }
             <textarea id="obs" rows="3"></textarea>
         </div>
 
-        <button type="button" class="btn-whatsapp" id="btnEnviar">ENVIAR ESCALA</button>
+        <button type="button" class="btn-whatsapp" id="btnEnviar">INICIAR PLANTÃO E ENVIAR</button>
         <button type="button" class="btn-reset" id="btnLimpar">Limpar formulário</button>
     </form>
 
@@ -243,22 +262,10 @@ const LOCALIDADES = {
             "TJUR 14": { tipo: "CAMINHONETE", placa: "QVJ5J56" }
         },
         colaboradores: [
-            "Adriano Nascimento",
-            "Cezar Prado",
-            "Deivison Aleidson",
-            "Deivison Barros",
-            "Edenildo Rodrigues",
-            "Ezequiel Almeida",
-            "Francivaldo Costa",
-            "Jean Soares",
-            "Jeiel Lobato",
-            "Joelcinei Guimarães",
-            "José Antônio",
-            "Juenisson de Souza",
-            "Lafaiete de Souza",
-            "Lucas Santos",
-            "Matheus Costa",
-            "Reginaldo Pereira",
+            "Adriano Nascimento", "Cezar Prado", "Deivison Aleidson", "Deivison Barros",
+            "Edenildo Rodrigues", "Ezequiel Almeida", "Francivaldo Costa", "Jean Soares",
+            "Jeiel Lobato", "Joelcinei Guimarães", "José Antônio", "Juenisson de Souza",
+            "Lafaiete de Souza", "Lucas Santos", "Matheus Costa", "Reginaldo Pereira",
             "Welyton Pereira"
         ]
     },
@@ -271,23 +278,14 @@ const LOCALIDADES = {
             "TRITON 04": { tipo: "TRITON", placa: "SMQ4H84" }
         },
         colaboradores: [
-            "Agno Dilson",
-            "Cristóvão Vinholte",
-            "Diego Francisco",
-            "Sandeo Kerth",
-            "Daniel Lima",
-            "Alexandre Mário",
-            "Francisco Santos",
-            "Marcos Adriano",
-            "Leandro Nascimento",
-            "Emanuel Crystian",
-            "Carlos Magno",
+            "Agno Dilson", "Cristóvão Vinholte", "Diego Francisco", "Sandeo Kerth",
+            "Daniel Lima", "Alexandre Mário", "Francisco Santos", "Marcos Adriano",
+            "Leandro Nascimento", "Emanuel Crystian", "Carlos Magno",
             //"Mirian Reis",
             //"Ana Paula",
             "Welington Nicácio",
             //"Andreia Gomes",
-            "Alan Bruno",
-            "Joelson Pereira"
+            "Alan Bruno", "Joelson Pereira"
         ]
     }
 };
@@ -295,19 +293,31 @@ const LOCALIDADES = {
 const KEY_LOCAL = 'local_sobreaviso_v1';
 const keyEquipe = loc => `equipe_sobreaviso_${loc}_v1`;
 const keyRascunho = loc => `rascunho_sobreaviso_${loc}_v1`;
+const keyAtivo = loc => `plantao_ativo_sobreaviso_${loc}_v1`;
 
 const $ = id => document.getElementById(id);
 const ordenar = lista => [...lista].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const pad2 = n => String(n).padStart(2, '0');
 
 let local = 'JUR';
 let colaboradores = [];
 let equipe = [];
 let frota = {};
+let ativo = null; // plantão em aberto (da localidade atual)
+let lider = '';
 
 try {
     const l = localStorage.getItem(KEY_LOCAL);
     if (l && LOCALIDADES[l]) local = l;
 } catch (e) {}
+
+function agora() {
+    const n = new Date();
+    return {
+        data: `${pad2(n.getDate())}/${pad2(n.getMonth() + 1)}/${n.getFullYear()}`,
+        hora: `${pad2(n.getHours())}:${pad2(n.getMinutes())}`
+    };
+}
 
 function carregarListaBase() {
     colaboradores = [...LOCALIDADES[local].colaboradores];
@@ -348,8 +358,59 @@ function iniciarLocal() {
     marcarBotoesLocal();
     montarVeiculos();
     carregarRascunho();
+    aplicarModo();
     renderBadges();
     atualizarSelect();
+}
+
+// ===== MODO: NOVO PLANTÃO x PLANTÃO EM ABERTO =====
+function lerAtivo() {
+    try { return JSON.parse(localStorage.getItem(keyAtivo(local))); } catch (e) { return null; }
+}
+
+function salvarAtivo() {
+    try { localStorage.setItem(keyAtivo(local), JSON.stringify(ativo)); } catch (e) {}
+}
+
+function aplicarModo() {
+    ativo = lerAtivo();
+    const btn = $('btnEnviar');
+    if (ativo) {
+        // restaura os dados do início
+        $('data_inicio').value = ativo.data_inicio;
+        $('hora_inicio').value = ativo.hora_inicio;
+        equipe = Array.isArray(ativo.equipe) ? [...ativo.equipe] : [];
+        lider = ativo.lider || '';
+        $('veiculo').value = ativo.veiculo;
+        atualizarPlaca();
+        $('edapsCarro').value = ativo.edaps_carro || '';
+        $('edapsBolsa').value = ativo.edaps_bolsa || '';
+        $('obs').value = ativo.obs || '';
+        // bloqueia o que não muda durante o plantão
+        $('fsInicio').disabled = true;
+        // abre campos de término com o momento atual
+        const n = agora();
+        $('data_fim').value = n.data;
+        $('hora_fim').value = n.hora;
+        $('boxFim').style.display = '';
+        $('data_fim').required = true;
+        $('hora_fim').required = true;
+        $('statusMensagem').innerHTML = `<div class="status-badge status-aberto">PLANTÃO EM ABERTO – ${local}</div>`;
+        btn.textContent = 'FINALIZAR PLANTÃO E ENVIAR';
+        btn.classList.add('fim');
+        $('btnLimpar').textContent = 'Cancelar plantão em aberto (sem enviar)';
+    } else {
+        $('fsInicio').disabled = false;
+        $('boxFim').style.display = 'none';
+        $('data_fim').required = false;
+        $('hora_fim').required = false;
+        $('data_fim').value = '';
+        $('hora_fim').value = '';
+        $('statusMensagem').innerHTML = `<div class="status-badge status-novo">NOVO PLANTÃO – ${local}</div>`;
+        btn.textContent = 'INICIAR PLANTÃO E ENVIAR';
+        btn.classList.remove('fim');
+        $('btnLimpar').textContent = 'Limpar formulário';
+    }
 }
 
 // ===== EQUIPE =====
@@ -381,6 +442,16 @@ function renderBadges() {
         b.appendChild(x);
         box.appendChild(b);
     });
+    renderLider();
+}
+
+function renderLider() {
+    const sel = $('lider');
+    if (!equipe.includes(lider)) lider = equipe[0] || '';
+    sel.innerHTML = '';
+    if (equipe.length === 0) sel.appendChild(new Option('Adicione a equipe primeiro', ''));
+    equipe.forEach(n => sel.appendChild(new Option(n, n)));
+    sel.value = lider;
 }
 
 function renderAdmin() {
@@ -398,7 +469,7 @@ function renderAdmin() {
         b.onclick = () => {
             if (confirm(`Remover ${nome}?`)) {
                 colaboradores = colaboradores.filter(n => n !== nome);
-                equipe = equipe.filter(n => n !== nome);
+                if (!ativo) equipe = equipe.filter(n => n !== nome);
                 salvarListaBase(); renderBadges(); atualizarSelect(); salvarRascunho();
             }
         };
@@ -438,14 +509,19 @@ function atualizarPlaca() {
     $('placa').value = v ? v.placa : '';
 }
 
-// ===== RASCUNHO (um por localidade) =====
+// ===== RASCUNHO (um por localidade; só para plantão novo) =====
 function salvarRascunho() {
+    if (ativo) {
+        // plantão em aberto: só as observações podem mudar
+        ativo.obs = $('obs').value;
+        salvarAtivo();
+        return;
+    }
     const d = {
         data_inicio: $('data_inicio').value,
         hora_inicio: $('hora_inicio').value,
-        data_fim: $('data_fim').value,
-        hora_fim: $('hora_fim').value,
         equipe: equipe,
+        lider: $('lider').value,
         veiculo: $('veiculo').value,
         edaps_carro: $('edapsCarro').value,
         edaps_bolsa: $('edapsBolsa').value,
@@ -458,11 +534,11 @@ function carregarRascunho() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(keyRascunho(local))); } catch (e) {}
     d = d || {};
-    $('data_inicio').value = d.data_inicio || '';
-    $('hora_inicio').value = d.hora_inicio || '';
-    $('data_fim').value = d.data_fim || '';
-    $('hora_fim').value = d.hora_fim || '';
-    equipe = Array.isArray(d.equipe) ? d.equipe.filter(n => colaboradores.includes(n)) : [];
+    const n = agora();
+    $('data_inicio').value = d.data_inicio || n.data;
+    $('hora_inicio').value = d.hora_inicio || n.hora;
+    equipe = Array.isArray(d.equipe) ? d.equipe.filter(x => colaboradores.includes(x)) : [];
+    lider = d.lider || '';
     $('veiculo').value = frota[d.veiculo] ? d.veiculo : '';
     atualizarPlaca();
     $('edapsCarro').value = d.edaps_carro || '';
@@ -471,13 +547,16 @@ function carregarRascunho() {
 }
 
 function limparFormulario() {
-    if (!confirm('Deseja limpar todos os campos?')) return;
-    try { localStorage.removeItem(keyRascunho(local)); } catch (e) {}
+    const msg = ativo
+        ? 'Cancelar o plantão em aberto SEM enviar o término?'
+        : 'Deseja limpar todos os campos?';
+    if (!confirm(msg)) return;
+    try {
+        localStorage.removeItem(keyRascunho(local));
+        localStorage.removeItem(keyAtivo(local));
+    } catch (e) {}
     $('mainForm').reset();
-    equipe = [];
-    $('placa').value = '';
-    renderBadges();
-    atualizarSelect();
+    iniciarLocal();
 }
 
 // ===== ENVIO =====
@@ -490,70 +569,114 @@ const dataISO = v => {
     return `${m[3]}-${m[2]}-${m[1]}`;
 };
 
-const formatarDataHora = v => {
-    const [data, hora] = v.split('T');
-    return `${data.split('-').reverse().join('/')} às ${hora}`;
-};
+const fmtDH = (data, hora) => `${data} às ${hora}`;
 
-function enviarEscala() {
-    const form = $('mainForm');
-    if (!form.checkValidity()) { form.reportValidity(); return; }
-    if (equipe.length === 0) { alert('Adicione pelo menos um colaborador à equipe.'); return; }
-
-    const diIni = dataISO($('data_inicio').value);
-    const diFim = dataISO($('data_fim').value);
-    if (!diIni || !diFim) { alert('Informe datas válidas, no formato dd/mm/aaaa.'); return; }
-    const inicio = diIni + 'T' + $('hora_inicio').value;
-    const fim = diFim + 'T' + $('hora_fim').value;
-    if (fim < inicio) { alert('O término não pode ser anterior ao início.'); return; }
-
-    const obs = $('obs').value.trim() || 'Nenhuma observação.';
-    const carro = $('edapsCarro').value.trim();
-    const temBolsa = local === 'JUR';
-    const bolsa = temBolsa ? $('edapsBolsa').value.trim() : '';
-    const tag = $('veiculo').value;
-    const info = frota[tag];
-    const veiculo = `${tag} (${info.tipo})`;
+function montarMensagem(tipo, d, fim) {
     const sep = '───────────────';
-
-    const mensagem =
+    const temBolsa = local === 'JUR';
+    const info = frota[d.veiculo];
+    return (
         `📟 *ESCALA SOBREAVISO - ${local}*\n` +
-        //`=========================\n` +
+        (tipo === 'INI' ? `🚀 *INÍCIO DE PLANTÃO*\n` : `🏁 *FIM DE PLANTÃO*\n`) +
         `${sep}\n` +
-        `🚀 *Início:* ${formatarDataHora(inicio)}\n` +
-        `🏁 *Término:* ${formatarDataHora(fim)}\n` +
+        `🚀 *Início:* ${fmtDH(d.data_inicio, d.hora_inicio)}\n` +
+        (tipo === 'FIM' ? `🏁 *Término:* ${fmtDH(fim.data, fim.hora)}\n` : '') +
         `${sep}\n` +
         `👷 *EQUIPE*\n` +
-        equipe.join('\n') + `\n` +
+        (d.lider ? `👑 *Líder:* ${d.lider}\n` : '') +
+        d.equipe.join('\n') + `\n` +
         `${sep}\n` +
         `🎫 *EDAP*\n` +
-        `Carro: ${carro}\n` +
-        (temBolsa ? `Bolsa: ${bolsa}\n` : '') +
+        `Carro: ${d.edaps_carro}\n` +
+        (temBolsa ? `Bolsa: ${d.edaps_bolsa}\n` : '') +
         `${sep}\n` +
         `🚗 *VEÍCULO DO PLANTÃO*\n` +
-        `${veiculo}\n` +
+        `${d.veiculo} (${info.tipo})\n` +
         `Placa: ${info.placa}\n` +
         `${sep}\n` +
         `📝 *OBSERVAÇÕES*\n` +
-        `${obs}\n`;
+        `${d.obs}\n`
+    );
+}
 
+function enviarSheets(evento, d, fim) {
+    if (!URL_GOOGLE_SHEETS) return;
+    const info = frota[d.veiculo];
+    const dados = {
+        evento: evento,
+        localidade: local,
+        inicio: fmtDH(d.data_inicio, d.hora_inicio),
+        fim: fim ? fmtDH(fim.data, fim.hora) : '',
+        lider: d.lider || '',
+        equipe: d.equipe.join(', '), edaps_carro: d.edaps_carro, edaps_bolsa: d.edaps_bolsa,
+        veiculo: `${d.veiculo} (${info.tipo})`, placa: info.placa, obs: d.obs
+    };
+    fetch(URL_GOOGLE_SHEETS, { method: 'POST', mode: 'no-cors', body: JSON.stringify(dados) }).catch(() => {});
+}
+
+function bloquearBotao() {
     const btn = $('btnEnviar');
     btn.disabled = true;
     setTimeout(() => { btn.disabled = false; }, 2000);
+}
 
-    if (URL_GOOGLE_SHEETS) {
-        const dados = {
-            localidade: local,
-            inicio: formatarDataHora(inicio), fim: formatarDataHora(fim),
-            equipe: equipe.join(', '), edaps_carro: carro, edaps_bolsa: bolsa,
-            veiculo: veiculo, placa: info.placa, obs: obs
-        };
-        fetch(URL_GOOGLE_SHEETS, { method: 'POST', mode: 'no-cors', body: JSON.stringify(dados) }).catch(() => {});
+function iniciarPlantao() {
+    const form = $('mainForm');
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (equipe.length === 0) { alert('Adicione pelo menos um colaborador à equipe.'); return; }
+    if (!dataISO($('data_inicio').value)) { alert('Informe uma data de início válida, no formato dd/mm/aaaa.'); return; }
+
+    const d = {
+        data_inicio: $('data_inicio').value,
+        hora_inicio: $('hora_inicio').value,
+        equipe: [...equipe],
+        lider: $('lider').value,
+        veiculo: $('veiculo').value,
+        edaps_carro: $('edapsCarro').value.trim(),
+        edaps_bolsa: local === 'JUR' ? $('edapsBolsa').value.trim() : '',
+        obs: $('obs').value.trim() || 'Nenhuma observação.'
+    };
+
+    bloquearBotao();
+    try {
+        localStorage.setItem(keyAtivo(local), JSON.stringify(d));
+        localStorage.removeItem(keyRascunho(local));
+    } catch (e) {}
+    enviarSheets('INICIO', d, null);
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(montarMensagem('INI', d))}`, '_blank');
+    aplicarModo();
+    renderBadges();
+    atualizarSelect();
+}
+
+function finalizarPlantao() {
+    const form = $('mainForm');
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    const iniISO = dataISO(ativo.data_inicio);
+    const fimISO = dataISO($('data_fim').value);
+    if (!fimISO) { alert('Informe uma data de término válida, no formato dd/mm/aaaa.'); return; }
+    if ((fimISO + 'T' + $('hora_fim').value) < (iniISO + 'T' + ativo.hora_inicio)) {
+        alert('O término não pode ser anterior ao início.');
+        return;
     }
 
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(mensagem)}`, '_blank');
-    salvarRascunho();
+    const d = { ...ativo, obs: $('obs').value.trim() || 'Nenhuma observação.' };
+    const fim = { data: $('data_fim').value, hora: $('hora_fim').value };
+
+    bloquearBotao();
+    enviarSheets('FIM', d, fim);
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(montarMensagem('FIM', d, fim))}`, '_blank');
+
+    try {
+        localStorage.removeItem(keyAtivo(local));
+        localStorage.removeItem(keyRascunho(local));
+    } catch (e) {}
+    $('mainForm').reset();
+    iniciarLocal();
 }
+
+function enviar() { ativo ? finalizarPlantao() : iniciarPlantao(); }
 
 // ===== MÁSCARA DE HORA 24H =====
 ['hora_inicio', 'hora_fim'].forEach(id => {
@@ -577,7 +700,7 @@ function enviarEscala() {
 // ===== SELETOR DE DATA (CALENDÁRIO) =====
 let campoData = null;
 const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-MESES.forEach((n, i) => $('selMes').appendChild(new Option(n, String(i + 1).padStart(2, '0'))));
+MESES.forEach((n, i) => $('selMes').appendChild(new Option(n, pad2(i + 1))));
 const anoAtual = new Date().getFullYear();
 for (let a = anoAtual - 1; a <= anoAtual + 2; a++) $('selA').appendChild(new Option(a, a));
 
@@ -585,8 +708,8 @@ function preencherDias(diaDesejado) {
     const total = new Date(+$('selA').value, +$('selMes').value, 0).getDate();
     const atual = diaDesejado || +$('selD').value || 1;
     $('selD').innerHTML = '';
-    for (let i = 1; i <= total; i++) $('selD').appendChild(new Option(String(i).padStart(2, '0'), String(i).padStart(2, '0')));
-    $('selD').value = String(Math.min(atual, total)).padStart(2, '0');
+    for (let i = 1; i <= total; i++) $('selD').appendChild(new Option(pad2(i), pad2(i)));
+    $('selD').value = pad2(Math.min(atual, total));
 }
 $('selMes').addEventListener('change', () => preencherDias());
 $('selA').addEventListener('change', () => preencherDias());
@@ -596,7 +719,7 @@ document.querySelectorAll('.btn-cal').forEach(b => b.addEventListener('click', (
     const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(campoData.value);
     const hoje = new Date();
     const dia = m ? +m[1] : hoje.getDate();
-    $('selMes').value = m ? m[2] : String(hoje.getMonth() + 1).padStart(2, '0');
+    $('selMes').value = m ? m[2] : pad2(hoje.getMonth() + 1);
     const ano = m ? m[3] : String(hoje.getFullYear());
     if (![...$('selA').options].some(o => o.value === ano)) $('selA').appendChild(new Option(ano, ano));
     $('selA').value = ano;
@@ -614,16 +737,15 @@ $('btnDataOk').addEventListener('click', () => {
 
 // ===== SELETOR DE HORA (RELÓGIO 24H) =====
 let campoHora = null;
-const pad2 = n => String(n).padStart(2, '0');
 for (let i = 0; i < 24; i++) $('selH').appendChild(new Option(pad2(i), pad2(i)));
 for (let i = 0; i < 60; i++) $('selM').appendChild(new Option(pad2(i), pad2(i)));
 
 document.querySelectorAll('.btn-clock:not(.btn-cal)').forEach(b => b.addEventListener('click', () => {
     campoHora = $(b.dataset.target);
     const m = /^([01][0-9]|2[0-3]):([0-5][0-9])$/.exec(campoHora.value);
-    const agora = new Date();
-    $('selH').value = m ? m[1] : pad2(agora.getHours());
-    $('selM').value = m ? m[2] : pad2(agora.getMinutes());
+    const n = new Date();
+    $('selH').value = m ? m[1] : pad2(n.getHours());
+    $('selM').value = m ? m[2] : pad2(n.getMinutes());
     $('modalHora').style.display = 'flex';
 }));
 $('btnHoraCancelar').addEventListener('click', () => { $('modalHora').style.display = 'none'; });
@@ -644,12 +766,13 @@ $('selectColab').addEventListener('change', e => {
     }
     e.target.value = '';
 });
-['data_inicio', 'hora_inicio', 'data_fim', 'hora_fim', 'veiculo', 'edapsCarro', 'edapsBolsa', 'obs'].forEach(id => {
+['data_inicio', 'hora_inicio', 'veiculo', 'edapsCarro', 'edapsBolsa', 'obs'].forEach(id => {
     $(id).addEventListener('input', salvarRascunho);
 });
+$('lider').addEventListener('change', e => { lider = e.target.value; salvarRascunho(); });
 $('veiculo').addEventListener('change', atualizarPlaca);
 document.querySelectorAll('.local-btn').forEach(b => b.addEventListener('click', () => trocarLocal(b.dataset.local)));
-$('btnEnviar').addEventListener('click', enviarEscala);
+$('btnEnviar').addEventListener('click', enviar);
 $('btnLimpar').addEventListener('click', limparFormulario);
 $('btnAbrirEquipe').addEventListener('click', () => toggleModal(true));
 $('btnFecharX').addEventListener('click', () => toggleModal(false));
