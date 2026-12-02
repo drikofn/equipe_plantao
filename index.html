@@ -56,6 +56,13 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 }
 .btn-whatsapp.fim { background: var(--finish); box-shadow: 0 4px 12px rgba(155, 89, 182, 0.3); }
 .btn-whatsapp:disabled { opacity: 0.6; cursor: wait; }
+.fim-destaque { border: 3px solid var(--finish); background: #f6ecfb; border-radius: 14px; padding: 14px; margin-bottom: 18px; }
+.fim-titulo { color: var(--finish); font-weight: 800; font-size: 1.1rem; text-align: center; text-transform: uppercase; }
+.fim-dica { text-align: center; font-size: 0.85rem; color: #6c3483; margin: 4px 0 14px; }
+.fim-destaque .form-group { margin-bottom: 0; }
+.btn-whatsapp.fim { animation: pulsar 1.6s ease-in-out infinite; }
+@keyframes pulsar { 0%, 100% { box-shadow: 0 0 0 0 rgba(155, 89, 182, 0.6); } 50% { box-shadow: 0 0 0 10px rgba(155, 89, 182, 0); } }
+@media (prefers-reduced-motion: reduce) { .btn-whatsapp.fim { animation: none; } }
 .btn-reset {
     background: none; color: var(--danger); border: 1px dashed var(--danger); border-radius: 10px;
     width: 100%; font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-top: 10px; padding: 10px;
@@ -176,7 +183,9 @@ body { padding-bottom: calc(15px + env(safe-area-inset-bottom)); }
             </div>
         </fieldset>
 
-        <div id="boxFim" style="display:none">
+        <div id="boxFim" class="fim-destaque" style="display:none">
+            <div class="fim-titulo">🏁 Finalizar plantão</div>
+            <div class="fim-dica">Confira o término e toque no botão roxo para encerrar e enviar.</div>
             <div class="row">
                 <div class="form-group" style="flex:3">
                     <label for="data_fim">Data de término:</label>
@@ -393,6 +402,7 @@ function aplicarModo() {
         $('data_fim').value = n.data;
         $('hora_fim').value = n.hora;
         $('boxFim').style.display = '';
+        setTimeout(() => $('boxFim').scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
         $('data_fim').required = true;
         $('hora_fim').required = true;
         $('statusMensagem').innerHTML = `<div class="status-badge status-aberto">PLANTÃO EM ABERTO – ${local}</div>`;
@@ -576,9 +586,6 @@ function montarMensagem(tipo, d, fim) {
     const temBolsa = local === 'JUR';
     const info = frota[d.veiculo];
     return (
-        `📟 *ESCALA SOBREAVISO - ${local}*\n` +
-        (tipo === 'INI' ? `🚀 *INÍCIO DE PLANTÃO*\n` : `🏁 *FIM DE PLANTÃO*\n`) +
-        `${sep}\n` +
         `🚀 *Início:* ${fmtDH(d.data_inicio, d.hora_inicio)}\n` +
         (tipo === 'FIM' ? `🏁 *Término:* ${fmtDH(fim.data, fim.hora)}\n` : '') +
         `${sep}\n` +
