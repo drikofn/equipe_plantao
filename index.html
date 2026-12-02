@@ -586,6 +586,9 @@ function montarMensagem(tipo, d, fim) {
     const temBolsa = local === 'JUR';
     const info = frota[d.veiculo];
     return (
+        `📟 *SOBREAVISO - ${local}*\n` +
+        (tipo === 'INI' ? `🚀 *INÍCIO DE PLANTÃO*\n` : `🏁 *FIM DE PLANTÃO*\n`) +
+        `${sep}\n` +
         `🚀 *Início:* ${fmtDH(d.data_inicio, d.hora_inicio)}\n` +
         (tipo === 'FIM' ? `🏁 *Término:* ${fmtDH(fim.data, fim.hora)}\n` : '') +
         `${sep}\n` +
